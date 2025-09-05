@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DevClass Lessons</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+</head>
+<body>
+  <header>
+    <h1>DevClass Lessons</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="lessons.html">Lessons</a>
+      <a href="login.html">Login</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+    <div style="text-align:right; margin-top:10px; margin-right:20px;">
+      <span id="user-info"></span>
+      <button id="logout-btn" style="margin-left:10px; display:none;">Logout</button>
+      <button id="toggle-dark" style="margin-left:10px;">🌙 Dark Mode</button>
+    </div>
+  </header>
+  <main>
+    <section class="lessons-list">
+      <h2>Available Lessons</h2>
+      <div id="progress-summary" style="font-weight:bold; margin-bottom:16px;"></div>
+      <ul>
+        <li>
+          <h3>Lesson 1: Introduction to HTML</h3>
+          <p>Learn the basics of HTML structure, tags, and creating your first webpage.</p>
+          <div class="quiz" id="quiz-lesson1">
+            <h4>Quiz: What does HTML stand for?</h4>
+            <form onsubmit="return checkQuiz('lesson1')">
+              <input type="radio" name="lesson1-q" value="a"> Home Tool Markup Language<br>
+              <input type="radio" name="lesson1-q" value="b"> Hyper Text Markup Language<br>
+              <input type="radio" name="lesson1-q" value="c"> Hyperlinks and Text Markup Language<br>
+              <button type="submit">Submit Answer</button>
+              <span id="lesson1-quiz-result"></span>
+            </form>
+            <span id="lesson1-quiz-status" class="quiz-status"></span>
+          </div>
+        </li>
+        <div class="comments-section" data-lesson="lesson1">
+  <h4>Comments</h4>
+  <div class="comments-list" id="comments-lesson1"></div>
+  <form class="comment-form" onsubmit="return submitComment('lesson1')">
+    <textarea id="comment-input-lesson1" rows="2" placeholder="Leave a comment..." required></textarea><br>
+    <button type="submit">Post Comment</button>
+  </form>
+</div>
+        <li>
+          <h3>Lesson 2: Styling with CSS</h3>
+          <p>Discover how to make your pages colorful and responsive using CSS.</p>
+          <div class="quiz" id="quiz-lesson2">
+            <h4>Quiz: What property changes the text color in CSS?</h4>
+            <form onsubmit="return checkQuiz('lesson2')">
+              <input type="radio" name="lesson2-q" value="a"> color<br>
+              <input type="radio" name="lesson2-q" value="b"> background-color<br>
+              <input type="radio" name="lesson2-q" value="c"> font-size<br>
+              <button type="submit">Submit Answer</button>
+              <span id="lesson2-quiz-result"></span>
+            </form>
+            <span id="lesson2-quiz-status" class="quiz-status"></span>
+          </div>
+        </li>
+        <div class="comments-section" data-lesson="lesson2">
+  <h4>Comments</h4>
+  <div class="comments-list" id="comments-lesson2"></div>
+  <form class="comment-form" onsubmit="return submitComment('lesson2')">
+    <textarea id="comment-input-lesson2" rows="2" placeholder="Leave a comment..." required></textarea><br>
+    <button type="submit">Post Comment</button>
+  </form>
+</div>
+        <li>
+          <h3>Lesson 3: Getting Started with JavaScript</h3>
+          <p>Experience interactivity and dynamic content with JavaScript basics.</p>
+          <div class="quiz" id="quiz-lesson3">
+            <h4>Quiz: Which keyword declares a variable in JavaScript?</h4>
+            <form onsubmit="return checkQuiz('lesson3')">
+              <input type="radio" name="lesson3-q" value="a"> var<br>
+              <input type="radio" name="lesson3-q" value="b"> set<br>
+              <input type="radio" name="lesson3-q" value="c"> create<br>
+              <button type="submit">Submit Answer</button>
+              <span id="lesson3-quiz-result"></span>
+            </form>
+            <span id="lesson3-quiz-status" class="quiz-status"></span>
+          </div>
+        </li>
+        <div class="comments-section" data-lesson="lesson1">
+  <h4>Comments</h4>
+  <div class="comments-list" id="comments-lesson3"></div>
+  <form class="comment-form" onsubmit="return submitComment('lesson3')">
+    <textarea id="comment-input-lesson3" rows="2" placeholder="Leave a comment..." required></textarea><br>
+    <button type="submit">Post Comment</button>
+  </form>
+</div>
+        <li>
+          <h3>Lesson 4: Responsive Design</h3>
+          <p>Learn how to create web pages that look great on all devices using media queries and flexible layouts.</p>
+          <div class="quiz" id="quiz-lesson4">
+            <h4>Quiz: What is used in CSS for responsive design?</h4>
+            <form onsubmit="return checkQuiz('lesson4')">
+              <input type="radio" name="lesson4-q" value="a"> float<br>
+              <input type="radio" name="lesson4-q" value="b"> media queries<br>
+              <input type="radio" name="lesson4-q" value="c"> inline-block<br>
+              <button type="submit">Submit Answer</button>
+              <span id="lesson4-quiz-result"></span>
+            </form>
+            <span id="lesson4-quiz-status" class="quiz-status"></span>
+          </div>
+        </li>
+        <div class="comments-section" data-lesson="lesson1">
+  <h4>Comments</h4>
+  <div class="comments-list" id="comments-lesson4"></div>
+  <form class="comment-form" onsubmit="return submitComment('lesson4')">
+    <textarea id="comment-input-lesson4" rows="2" placeholder="Leave a comment..." required></textarea><br>
+    <button type="submit">Post Comment</button>
+  </form>
+</div>
+        <li>
+          <h3>Lesson 5: Working with Forms</h3>
+          <p>Discover how to build interactive forms, validate user input, and handle form submissions.</p>
+          <div class="quiz" id="quiz-lesson5">
+            <h4>Quiz: Which HTML tag creates a form?</h4>
+            <form onsubmit="return checkQuiz('lesson5')">
+              <input type="radio" name="lesson5-q" value="a"> &lt;input&gt;<br>
+              <input type="radio" name="lesson5-q" value="b"> &lt;form&gt;<br>
+              <input type="radio" name="lesson5-q" value="c"> &lt;button&gt;<br>
+              <button type="submit">Submit Answer</button>
+              <span id="lesson5-quiz-result"></span>
+            </form>
+            <span id="lesson5-quiz-status" class="quiz-status"></span>
+          </div>
+        </li>
+        <div class="comments-section" data-lesson="lesson1">
+  <h4>Comments</h4>
+  <div class="comments-list" id="comments-lesson5"></div>
+  <form class="comment-form" onsubmit="return submitComment('lesson5')">
+    <textarea id="comment-input-lesson5" rows="2" placeholder="Leave a comment..." required></textarea><br>
+    <button type="submit">Post Comment</button>
+  </form>
+</div>
+        <li>
+          <h3>Lesson 6: Intro to Version Control with Git</h3>
+          <p>Understand version control concepts and start using Git to manage your code projects.</p>
+          <div class="quiz" id="quiz-lesson6">
+            <h4>Quiz: Which command initializes a new git repository?</h4>
+            <form onsubmit="return checkQuiz('lesson6')">
+              <input type="radio" name="lesson6-q" value="a"> git start<br>
+              <input type="radio" name="lesson6-q" value="b"> git new<br>
+              <input type="radio" name="lesson6-q" value="c"> git init<br>
+              <button type="submit">Submit Answer</button>
+              <span id="lesson6-quiz-result"></span>
+            </form>
+            <span id="lesson6-quiz-status" class="quiz-status"></span>
+          </div>
+        </li>
+        <div class="comments-section" data-lesson="lesson1">
+  <h4>Comments</h4>
+  <div class="comments-list" id="comments-lesson6"></div>
+  <form class="comment-form" onsubmit="return submitComment('lesson6')">
+    <textarea id="comment-input-lesson6" rows="2" placeholder="Leave a comment..." required></textarea><br>
+    <button type="submit">Post Comment</button>
+  </form>
+</div>
+        <li>
+          <h3>Lesson 7: Advanced CSS Techniques</h3>
+          <p>Explore Flexbox, Grid, animations, and transitions for modern layouts.</p>
+          <div class="quiz" id="quiz-lesson7">
+            <h4>Quiz: Which CSS module is used for creating flexible layouts?</h4>
+            <form onsubmit="return checkQuiz('lesson7')">
+              <input type="radio" name="lesson7-q" value="a"> Grid<br>
+              <input type="radio" name="lesson7-q" value="b"> Flexbox<br>
+              <input type="radio" name="lesson7-q" value="c"> Block<br>
+              <button type="submit">Submit Answer</button>
+              <span id="lesson7-quiz-result"></span>
+            </form>
+            <span id="lesson7-quiz-status" class="quiz-status"></span>
+          </div>
+        </li><div class="comments-section" data-lesson="lesson1">
+  <h4>Comments</h4>
+  <div class="comments-list" id="comments-lesson7"></div>
+  <form class="comment-form" onsubmit="return submitComment('lesson7')">
+    <textarea id="comment-input-lesson7" rows="2" placeholder="Leave a comment..." required></textarea><br>
+    <button type="submit">Post Comment</button>
+  </form>
+</div>
+        <li>
+          <h3>Lesson 8: JavaScript DOM Manipulation</h3>
+          <p>Learn how to change document content, style, and structure using JavaScript.</p>
+          <div class="quiz" id="quiz-lesson8">
+            <h4>Quiz: Which method selects an element by its ID?</h4>
+            <form onsubmit="return checkQuiz('lesson8')">
+              <input type="radio" name="lesson8-q" value="a"> getElementById<br>
+              <input type="radio" name="lesson8-q" value="b"> querySelector<br>
+              <input type="radio" name="lesson8-q" value="c"> getElementsByClassName<br>
+              <button type="submit">Submit Answer</button>
+              <span id="lesson8-quiz-result"></span>
+            </form>
+            <span id="lesson8-quiz-status" class="quiz-status"></span>
+          </div>
+        </li><div class="comments-section" data-lesson="lesson1">
+  <h4>Comments</h4>
+  <div class="comments-list" id="comments-lesson8"></div>
+  <form class="comment-form" onsubmit="return submitComment('lesson8')">
+    <textarea id="comment-input-lesson8" rows="2" placeholder="Leave a comment..." required></textarea><br>
+    <button type="submit">Post Comment</button>
+  </form>
+</div>
+        <li>
+          <h3>Lesson 9: Introduction to APIs</h3>
+          <p>Understand what APIs are and how to fetch data from external sources.</p>
+          <div class="quiz" id="quiz-lesson9">
+            <h4>Quiz: What does API stand for?</h4>
+            <form onsubmit="return checkQuiz('lesson9')">
+              <input type="radio" name="lesson9-q" value="a"> Application Programming Interface<br>
+              <input type="radio" name="lesson9-q" value="b"> Advanced Page Integration<br>
+              <input type="radio" name="lesson9-q" value="c"> Applied Programming Instruction<br>
+              <button type="submit">Submit Answer</button>
+              <span id="lesson9-quiz-result"></span>
+            </form>
+            <span id="lesson9-quiz-status" class="quiz-status"></span>
+          </div>
+        </li><div class="comments-section" data-lesson="lesson1">
+  <h4>Comments</h4>
+  <div class="comments-list" id="comments-lesson9"></div>
+  <form class="comment-form" onsubmit="return submitComment('lesson9')">
+    <textarea id="comment-input-lesson9" rows="2" placeholder="Leave a comment..." required></textarea><br>
+    <button type="submit">Post Comment</button>
+  </form>
+</div>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <p>Made with ❤️ for beginner developers.</p>
+  </footer>
+  <script>
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyDlCGEycANFgBcFyZkZgEDFdJPhtiBmax8",
+      authDomain: "developer5-3e3c1.firebaseapp.com",
+      projectId: "developer5-3e3c1",
+      storageBucket: "developer5-3e3c1.appspot.com",
+      messagingSenderId: "433799625240",
+      appId: "1:433799625240:web:a61e76660931911f2b616d",
+      measurementId: "G-SSVF05M1HZ"
+    };
+    firebase.initializeApp(firebaseConfig);
+
+    const correctAnswers = {
+      lesson1: "b",
+      lesson2: "a",
+      lesson3: "a",
+      lesson4: "b",
+      lesson5: "b",
+      lesson6: "c",
+      lesson7: "b",
+      lesson8: "a",
+      lesson9: "a"
+    };
+
+    firebase.auth().onAuthStateChanged(function(user) {
+      if (user) {
+        window.currentUser = user;
+        document.getElementById('user-info').innerText =
+          "Logged in as: " + (user.displayName ? user.displayName : user.email);
+        document.getElementById('logout-btn').style.display = "inline-block";
+        loadQuizLocks(user.uid);
+      } else {
+        window.currentUser = null;
+        document.getElementById('user-info').innerText = "";
+        document.getElementById('logout-btn').style.display = "none";
+        for (let i = 1; i <= 9; i++) {
+          document.getElementById('lesson' + i + '-quiz-status').innerText = "";
+          document.getElementById('lesson' + i + '-quiz-result').innerText = "";
+          document.getElementById('quiz-lesson' + i).style.opacity = "0.5";
+          Array.from(document.getElementsByName('lesson' + i + '-q')).forEach(input => input.disabled = true);
+        }
+        document.getElementById('progress-summary').innerText = "Please log in to access lessons.";
+      }
+    });
+
+    document.getElementById('logout-btn').onclick = function() {
+      firebase.auth().signOut().then(function() {
+        window.location.href = "login.html";
+      });
+    };
+
+    function checkQuiz(lessonId) {
+      const radios = document.getElementsByName(lessonId + "-q");
+      let selected = "";
+      radios.forEach(radio => { if (radio.checked) selected = radio.value; });
+      const result = document.getElementById(lessonId + "-quiz-result");
+      if (selected === correctAnswers[lessonId]) {
+        result.innerText = "✅ Correct!";
+        result.style.color = "green";
+        // Mark quiz as passed in Firebase
+        if (window.currentUser) {
+          const db = firebase.database();
+          db.ref('quizProgress/' + window.currentUser.uid + '/' + lessonId).set(true, function(error) {
+            if (!error) {
+              document.getElementById(lessonId + "-quiz-status").innerText = "✅ Quiz Passed";
+              loadQuizLocks(window.currentUser.uid); // unlock next quiz
+            }
+          });
+        }
+      } else {
+        result.innerText = "❌ Try again!";
+        result.style.color = "red";
+      }
+      return false; // Prevent form submission
+    }
+
+    // Only unlock next lesson if previous quiz is passed
+    function loadQuizLocks(uid) {
+      const db = firebase.database();
+      db.ref('quizProgress/' + uid).once('value').then(function(snapshot) {
+        const quizProgress = snapshot.val() || {};
+        let unlocked = true;
+        let passedCount = 0;
+        for (let i = 1; i <= 9; i++) {
+          const lessonKey = 'lesson' + i;
+          const quizPassed = !!quizProgress[lessonKey];
+          // Status text
+          document.getElementById(lessonKey + '-quiz-status').innerText = quizPassed ? "✅ Quiz Passed" : "❌ Quiz Not Passed";
+          // Enable/disable quiz
+          const quizDiv = document.getElementById('quiz-lesson' + i);
+          if (unlocked) {
+            quizDiv.style.opacity = "1";
+            Array.from(document.getElementsByName('lesson' + i + '-q')).forEach(input => input.disabled = false);
+          } else {
+            quizDiv.style.opacity = "0.5";
+            Array.from(document.getElementsByName('lesson' + i + '-q')).forEach(input => input.disabled = true);
+          }
+          // Only unlock next quiz if this one is passed
+          unlocked = quizPassed;
+          if (quizPassed) passedCount++;
+        }
+        document.getElementById('progress-summary').innerText =
+          `You have passed ${passedCount} out of 9 quizzes!`;
+      });
+    }
+
+    // --- Dark Mode Toggle ---
+    const darkBtn = document.getElementById('toggle-dark');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    function setDarkMode(on) {
+      if(on) {
+        document.body.classList.add('dark-mode');
+        darkBtn.innerText = '☀️ Light Mode';
+        localStorage.setItem('devclass-theme', 'dark');
+      } else {
+        document.body.classList.remove('dark-mode');
+        darkBtn.innerText = '🌙 Dark Mode';
+        localStorage.setItem('devclass-theme', 'light');
+      }
+    }
+    darkBtn.onclick = () => setDarkMode(!document.body.classList.contains('dark-mode'));
+    (function(){
+      const saved = localStorage.getItem('devclass-theme');
+      setDarkMode(saved === 'dark' || (!saved && prefersDark));
+    })();
+  </script>
+  function loadComments(lessonId) {
+  const db = firebase.database();
+  db.ref('comments/' + lessonId).limitToLast(20).on('value', function(snapshot) {
+    const commentsDiv = document.getElementById('comments-' + lessonId);
+    commentsDiv.innerHTML = "";
+    const comments = snapshot.val() || {};
+    Object.keys(comments).forEach(key => {
+      const c = comments[key];
+      commentsDiv.innerHTML += `<div class="comment"><b>${c.author}:</b> ${c.text} <span style="color:#888;font-size:0.95em;">${c.time || ""}</span></div>`;
+    });
+  });
+}
+<script>
+for (let i = 1; i <= 9; i++) loadComments('lesson'+i);
+
+function submitComment(lessonId) {
+  if (!window.currentUser) {
+    alert("Login to comment.");
+    return false;
+  }
+  const input = document.getElementById('comment-input-' + lessonId);
+  const text = input.value.trim();
+  if (!text) return false;
+  const db = firebase.database();
+  const user = window.currentUser;
+  const author = user.displayName || user.email.replace(/@.*/, "");
+  db.ref('comments/' + lessonId).push({
+    author,
+    text,
+    time: new Date().toLocaleString()
+  });
+  input.value = "";
+  return false;
+}
+  </script>
+  <script>

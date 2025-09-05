@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Welcome to DevClass</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Welcome to DevClass</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="lessons.html">Lessons</a>
+      <a href="login.html">Login</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+    <div style="text-align:right; margin-top:10px; margin-right:20px;">
+      <span id="user-info"></span>
+      <button id="logout-btn" style="margin-left:10px; display:none;">Logout</button>
+      <button id="toggle-dark" style="margin-left:10px;">🌙 Dark Mode</button>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <h2>Start your journey as a developer!</h2>
+      <p>Learn the basics of web development with easy-to-follow lessons and track your progress as you go.</p>
+      <a class="cta" href="lessons.html">View Lessons</a>
+    </div>
+  </main>
+  <footer>
+    <p>Made with ❤️ for beginner developers.</p>
+  </footer>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDlCGEycANFgBcFyZkZgEDFdJPhtiBmax8",
+      authDomain: "developer5-3e3c1.firebaseapp.com",
+      projectId: "developer5-3e3c1",
+      storageBucket: "developer5-3e3c1.appspot.com",
+      messagingSenderId: "433799625240",
+      appId: "1:433799625240:web:a61e76660931911f2b616d",
+      measurementId: "G-SSVF05M1HZ"
+    };
+    firebase.initializeApp(firebaseConfig);
+    firebase.auth().onAuthStateChanged(function(user) {
+      if (user) {
+        document.getElementById('user-info').innerText =
+          "Logged in as: " + (user.displayName ? user.displayName : user.email);
+        document.getElementById('logout-btn').style.display = "inline-block";
+      } else {
+        document.getElementById('user-info').innerText = "";
+        document.getElementById('logout-btn').style.display = "none";
+      }
+    });
+    document.getElementById('logout-btn').onclick = function() {
+      firebase.auth().signOut().then(function() {
+        window.location.reload();
+      });
+    };
+
+    // --- Dark Mode Toggle ---
+    const darkBtn = document.getElementById('toggle-dark');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    function setDarkMode(on) {
+      if(on) {
+        document.body.classList.add('dark-mode');
+        darkBtn.innerText = '☀️ Light Mode';
+        localStorage.setItem('devclass-theme', 'dark');
+      } else {
+        document.body.classList.remove('dark-mode');
+        darkBtn.innerText = '🌙 Dark Mode';
+        localStorage.setItem('devclass-theme', 'light');
+      }
+    }
+    darkBtn.onclick = () => setDarkMode(!document.body.classList.contains('dark-mode'));
+    (function(){
+      const saved = localStorage.getItem('devclass-theme');
+      setDarkMode(saved === 'dark' || (!saved && prefersDark));
+    })();
+  </script>
+</body>
+</html>

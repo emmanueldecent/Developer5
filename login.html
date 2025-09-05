@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - DevClass</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Login</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="lessons.html">Lessons</a>
+      <a href="login.html">Login</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+    <div style="text-align:right; margin-top:10px; margin-right:20px;">
+      <span id="user-info"></span>
+      <button id="logout-btn" style="margin-left:10px; display:none;">Logout</button>
+      <button id="toggle-dark" style="margin-left:10px;">🌙 Dark Mode</button>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <form id="login-form">
+        <h2>Login to DevClass</h2>
+        <label>Email:<br>
+          <input type="email" id="email" required>
+        </label><br><br>
+        <label>Password:<br>
+          <input type="password" id="password" required>
+        </label><br><br>
+        <button type="submit">Login</button>
+        <div id="login-message" style="color:red;margin-top:10px;"></div>
+      </form>
+    </section>
+  </main>
+  <footer>
+    <p>Made with ❤️ for beginner developers.</p>
+  </footer>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDlCGEycANFgBcFyZkZgEDFdJPhtiBmax8",
+      authDomain: "developer5-3e3c1.firebaseapp.com",
+      projectId: "developer5-3e3c1",
+      storageBucket: "developer5-3e3c1.appspot.com",
+      messagingSenderId: "433799625240",
+      appId: "1:433799625240:web:a61e76660931911f2b616d",
+      measurementId: "G-SSVF05M1HZ"
+    };
+    firebase.initializeApp(firebaseConfig);
+
+    firebase.auth().onAuthStateChanged(function(user) {
+      if (user) {
+        document.getElementById('user-info').innerText =
+          "Logged in as: " + (user.displayName ? user.displayName : user.email);
+        document.getElementById('logout-btn').style.display = "inline-block";
+      } else {
+        document.getElementById('user-info').innerText = "";
+        document.getElementById('logout-btn').style.display = "none";
+      }
+    });
+
+    document.getElementById('logout-btn').onclick = function() {
+      firebase.auth().signOut().then(function() {
+        window.location.reload();
+      });
+    };
+
+    document.getElementById('login-form').onsubmit = function(e) {
+      e.preventDefault();
+      var email = document.getElementById('email').value;
+      var password = document.getElementById('password').value;
+      firebase.auth().signInWithEmailAndPassword(email, password)
+        .then(function() {
+          window.location.href = "profile.html";
+        })
+        .catch(function(error) {
+          document.getElementById('login-message').innerText = error.message;
+        });
+    };
+
+    // --- Dark Mode Toggle ---
+    const darkBtn = document.getElementById('toggle-dark');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    function setDarkMode(on) {
+      if(on) {
+        document.body.classList.add('dark-mode');
+        darkBtn.innerText = '☀️ Light Mode';
+        localStorage.setItem('devclass-theme', 'dark');
+      } else {
+        document.body.classList.remove('dark-mode');
+        darkBtn.innerText = '🌙 Dark Mode';
+        localStorage.setItem('devclass-theme', 'light');
+      }
+    }
+    darkBtn.onclick = () => setDarkMode(!document.body.classList.contains('dark-mode'));
+    (function(){
+      const saved = localStorage.getItem('devclass-theme');
+      setDarkMode(saved === 'dark' || (!saved && prefersDark));
+    })();
+  </script>
+</body>
+</html>

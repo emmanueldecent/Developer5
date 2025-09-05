@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Leaderboard - DevClass</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Leaderboard</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="lessons.html">Lessons</a>
+      <a href="leaderboard.html">Leaderboard</a>
+      <a href="login.html">Login</a>
+      <a href="register.html">Register</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+    <div style="text-align:right; margin-top:10px; margin-right:20px;">
+      <span id="user-info"></span>
+      <button id="logout-btn" style="margin-left:10px; display:none;">Logout</button>
+      <button id="toggle-dark" style="margin-left:10px;">🌙 Dark Mode</button>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <h2>Top Quiz Masters</h2>
+      <table id="leaderboard-table" style="margin:auto">
+        <thead>
+          <tr><th>Rank</th><th>User</th><th>Quizzes Passed</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+  <footer>
+    <p>Made with ❤️ for beginner developers.</p>
+  </footer>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDlCGEycANFgBcFyZkZgEDFdJPhtiBmax8",
+  authDomain: "developer5-3e3c1.firebaseapp.com",
+  projectId: "developer5-3e3c1",
+  storageBucket: "developer5-3e3c1.appspot.com",
+  messagingSenderId: "433799625240",
+  appId: "1:433799625240:web:a61e76660931911f2b616d",
+  measurementId: "G-SSVF05M1HZ"
+};
+firebase.initializeApp(firebaseConfig);
+
+// Auth UI
+firebase.auth().onAuthStateChanged(function(user) {
+  if (user) {
+    document.getElementById('user-info').innerText =
+      "Logged in as: " + (user.displayName ? user.displayName : user.email);
+    document.getElementById('logout-btn').style.display = "inline-block";
+  } else {
+    document.getElementById('user-info').innerText = "";
+    document.getElementById('logout-btn').style.display = "none";
+  }
+});
+document.getElementById('logout-btn').onclick = function() {
+  firebase.auth().signOut().then(function() {window.location.reload();});
+};
+
+// Leaderboard logic
+function renderLeaderboard(users) {
+  let tbody = document.querySelector("#leaderboard-table tbody");
+  tbody.innerHTML = "";
+  users.sort((a,b) => b.passed - a.passed);
+  users.forEach((u, idx) => {
+    tbody.innerHTML += `<tr>
+      <td>${idx+1}</td>
+      <td>${u.displayName ? u.displayName : u.email.replace(/@.*/, "")}</td>
+      <td>${u.passed}</td>
+    </tr>`;
+  });
+}
+
+function loadLeaderboard() {
+  const db = firebase.database();
+  db.ref('quizProgress').once('value').then(function(snapshot) {
+    const quizData = snapshot.val() || {};
+    let leaderboard = [];
+    let userIds = Object.keys(quizData);
+    let loadedCount = 0;
+    if(userIds.length === 0) return;
+    userIds.forEach(uid => {
+      let passed = 0;
+      for(let key in quizData[uid]) if(quizData[uid][key]) passed++;
+      firebase.database().ref("users/"+uid).once("value").then(snap=>{
+        let user = snap.val() || {};
+        leaderboard.push({displayName: user.displayName, email: user.email, passed});
+        loadedCount++;
+        if(loadedCount === userIds.length){
+          renderLeaderboard(leaderboard);
+        }
+      });
+    });
+  });
+}
+loadLeaderboard();
+
+// Optionally, update user profile on sign up (run this from register.html after registration!)
+// firebase.database().ref("users/" + user.uid).set({displayName: user.displayName, email: user.email});
+
+// --- Dark Mode Toggle ---
+const darkBtn = document.getElementById('toggle-dark');
+const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+function setDarkMode(on) {
+  if(on) {
+    document.body.classList.add('dark-mode');
+    darkBtn.innerText = '☀️ Light Mode';
+    localStorage.setItem('devclass-theme', 'dark');
+  } else {
+    document.body.classList.remove('dark-mode');
+    darkBtn.innerText = '🌙 Dark Mode';
+    localStorage.setItem('devclass-theme', 'light');
+  }
+}
+darkBtn.onclick = () => setDarkMode(!document.body.classList.contains('dark-mode'));
+(function(){
+  const saved = localStorage.getItem('devclass-theme');
+  setDarkMode(saved === 'dark' || (!saved && prefersDark));
+})();
+</script>
+</body>
+</html>

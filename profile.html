@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Profile - DevClass</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+</head>
+<body>
+  <header>
+    <h1>My Profile</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="lessons.html">Lessons</a>
+      <a href="login.html">Login</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+    <div style="text-align:right; margin-top:10px; margin-right:20px;">
+      <span id="user-info"></span>
+      <button id="logout-btn" style="margin-left:10px; display:none;">Logout</button>
+      <button id="toggle-dark" style="margin-left:10px;">🌙 Dark Mode</button>
+    </div>
+  </header>
+  <main>
+    <section>
+      <h2>Your Progress Overview</h2>
+      <div id="profile-progress"></div>
+      <ul id="profile-lessons"></ul>
+      <div id="profile-quiz-progress"></div>
+    </section>
+  </main>
+  <footer>
+    <p>Made with ❤️ for beginner developers.</p>
+  </footer>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDlCGEycANFgBcFyZkZgEDFdJPhtiBmax8",
+      authDomain: "developer5-3e3c1.firebaseapp.com",
+      projectId: "developer5-3e3c1",
+      storageBucket: "developer5-3e3c1.appspot.com",
+      messagingSenderId: "433799625240",
+      appId: "1:433799625240:web:a61e76660931911f2b616d",
+      measurementId: "G-SSVF05M1HZ"
+    };
+    firebase.initializeApp(firebaseConfig);
+
+    const lessonTitles = [
+      "Introduction to HTML",
+      "Styling with CSS",
+      "Getting Started with JavaScript",
+      "Responsive Design",
+      "Working with Forms",
+      "Intro to Version Control with Git",
+      "Advanced CSS Techniques",
+      "JavaScript DOM Manipulation",
+      "Introduction to APIs"
+    ];
+
+    firebase.auth().onAuthStateChanged(function(user) {
+      if (user) {
+        window.currentUser = user;
+        document.getElementById('user-info').innerText =
+          "Logged in as: " + (user.displayName ? user.displayName : user.email);
+        document.getElementById('logout-btn').style.display = "inline-block";
+        loadProfile(user.uid);
+        loadQuizProgressInProfile(user.uid);
+      } else {
+        window.currentUser = null;
+        document.getElementById('user-info').innerText = "";
+        document.getElementById('logout-btn').style.display = "none";
+        document.getElementById('profile-progress').innerText = "Please log in to view your profile.";
+        document.getElementById('profile-lessons').innerHTML = "";
+        document.getElementById('profile-quiz-progress').innerHTML = "";
+      }
+    });
+
+    document.getElementById('logout-btn').onclick = function() {
+      firebase.auth().signOut().then(function() {
+        window.location.href = "login.html";
+      });
+    };
+
+    function loadProfile(uid) {
+      const db = firebase.database();
+      db.ref('progress/' + uid).once('value').then(function(snapshot) {
+        const progress = snapshot.val() || {};
+        let completed = 0;
+        let lessonListHTML = "";
+        for (let i = 1; i <= lessonTitles.length; i++) {
+          let done = progress['lesson' + i];
+          lessonListHTML += `<li>
+              <strong>Lesson ${i}:</strong> ${lessonTitles[i-1]}
+              ${done ? '<span style="color:green;font-weight:bold;">✅ Completed</span>' : '<span style="color:red;">❌ Not completed</span>'}
+            </li>`;
+          if (done) completed++;
+        }
+        document.getElementById('profile-progress').innerText =
+          `You have completed ${completed} out of ${lessonTitles.length} lessons.`;
+        document.getElementById('profile-lessons').innerHTML = lessonListHTML;
+      });
+    }
+
+    function loadQuizProgressInProfile(uid) {
+      const db = firebase.database();
+      db.ref('quizProgress/' + uid).once('value').then(function(snapshot) {
+        const quizProgress = snapshot.val() || {};
+        let quizListHTML = "";
+        for (let i = 1; i <= lessonTitles.length; i++) {
+          const quizDone = quizProgress['lesson' + i];
+          quizListHTML += `<li>
+            <strong>Quiz for Lesson ${i}:</strong> ${quizDone ? '<span style="color:green;">✅ Passed</span>' : '<span style="color:red;">❌ Not passed</span>'}
+          </li>`;
+        }
+        document.getElementById('profile-quiz-progress').innerHTML =
+          `<h3>Your Quiz Progress</h3><ul>${quizListHTML}</ul>`;
+      });
+    }
+
+    // --- Dark Mode Toggle ---
+    const darkBtn = document.getElementById('toggle-dark');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    function setDarkMode(on) {
+      if(on) {
+        document.body.classList.add('dark-mode');
+        darkBtn.innerText = '☀️ Light Mode';
+        localStorage.setItem('devclass-theme', 'dark');
+      } else {
+        document.body.classList.remove('dark-mode');
+        darkBtn.innerText = '🌙 Dark Mode';
+        localStorage.setItem('devclass-theme', 'light');
+      }
+    }
+    darkBtn.onclick = () => setDarkMode(!document.body.classList.contains('dark-mode'));
+    (function(){
+      const saved = localStorage.getItem('devclass-theme');
+      setDarkMode(saved === 'dark' || (!saved && prefersDark));
+    })();
+  </script>
+</body>
+</html>
