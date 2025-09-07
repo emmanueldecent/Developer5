@@ -117,6 +117,42 @@
           `<h3>Your Quiz Progress</h3><ul>${quizListHTML}</ul>`;
       });
     }
+    function loadAchievements(uid) {
+  const db = firebase.database();
+  db.ref('progress/' + uid).once('value').then(function(snapshot) {
+    const progress = snapshot.val() || {};
+    let completedLessons = 0;
+    for (let i = 1; i <= lessonTitles.length; i++) {
+      if (progress['lesson' + i]) completedLessons++;
+    }
+    const quizRef = db.ref('quizProgress/' + uid);
+    quizRef.once('value').then(function(qSnap) {
+      const quizProgress = qSnap.val() || {};
+      let passedQuizzes = 0;
+      for (let i = 1; i <= lessonTitles.length; i++) {
+        if (quizProgress['lesson' + i]) passedQuizzes++;
+      }
+      let badges = [];
+      if (completedLessons >= 1) badges.push("🎉 First Lesson Complete");
+      if (completedLessons >= lessonTitles.length) badges.push("🏆 All Lessons Complete");
+      if (passedQuizzes >= 1) badges.push("✅ First Quiz Passed");
+      if (passedQuizzes === lessonTitles.length) badges.push("🥇 All Quizzes Passed");
+      document.getElementById('profile-achievements').innerHTML = badges.length ?
+        `<ul>${badges.map(b => `<li>${b}</li>`).join('')}</ul>` :
+        "<p>No achievements yet. Keep learning!</p>";
+    });
+  });
+}
+
+// Call loadAchievements when user is logged in
+firebase.auth().onAuthStateChanged(function(user) {
+  if (user) {
+    // ...existing code...
+    loadAchievements(user.uid);
+  } else {
+    document.getElementById('profile-achievements').innerHTML = "";
+  }
+});
 
     // --- Dark Mode Toggle ---
     const darkBtn = document.getElementById('toggle-dark');
