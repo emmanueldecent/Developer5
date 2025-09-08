@@ -30,6 +30,26 @@
       <ul id="profile-lessons"></ul>
       <div id="profile-quiz-progress"></div>
     </section>
+<section>
+  <h2>Add a Project</h2>
+  <form id="add-project-form" style="margin-bottom:20px;">
+    <input type="text" id="project-name" placeholder="Project Name" required style="margin-right:8px;">
+    <input type="text" id="project-desc" placeholder="Description" required style="margin-right:8px;">
+    <input type="url" id="project-link" placeholder="Project Link (optional)" style="margin-right:8px;">
+    <button type="submit">Add Project</button>
+  </form>
+</section>
+    <!-- PROJECT SECTION STARTS HERE -->
+    <section>
+      <h2>My Projects</h2>
+      <div id="profile-projects" style="display: flex; flex-wrap: wrap; gap: 20px;"></div>
+    </section>
+    <!-- PROJECT SECTION ENDS HERE -->
+
+    <section>
+      <h2>Your Achievements</h2>
+      <div id="profile-achievements"></div>
+    </section>
   </main>
   <footer>
     <p>Made with ❤️ for beginner developers.</p>
@@ -66,6 +86,8 @@
         document.getElementById('logout-btn').style.display = "inline-block";
         loadProfile(user.uid);
         loadQuizProgressInProfile(user.uid);
+        loadProjects(user.uid);           // Load user's projects
+        loadAchievements(user.uid);       // Load user's achievements
       } else {
         window.currentUser = null;
         document.getElementById('user-info').innerText = "";
@@ -73,6 +95,9 @@
         document.getElementById('profile-progress').innerText = "Please log in to view your profile.";
         document.getElementById('profile-lessons').innerHTML = "";
         document.getElementById('profile-quiz-progress').innerHTML = "";
+        document.getElementById('profile-projects').innerHTML = "";
+        document.getElementById('profile-achievements').innerHTML = "";
+        document.getElementById('add-project-form').style.display = user ? 'block' : 'none';
       }
     });
 
@@ -117,42 +142,89 @@
           `<h3>Your Quiz Progress</h3><ul>${quizListHTML}</ul>`;
       });
     }
-    function loadAchievements(uid) {
-  const db = firebase.database();
-  db.ref('progress/' + uid).once('value').then(function(snapshot) {
-    const progress = snapshot.val() || {};
-    let completedLessons = 0;
-    for (let i = 1; i <= lessonTitles.length; i++) {
-      if (progress['lesson' + i]) completedLessons++;
-    }
-    const quizRef = db.ref('quizProgress/' + uid);
-    quizRef.once('value').then(function(qSnap) {
-      const quizProgress = qSnap.val() || {};
-      let passedQuizzes = 0;
-      for (let i = 1; i <= lessonTitles.length; i++) {
-        if (quizProgress['lesson' + i]) passedQuizzes++;
-      }
-      let badges = [];
-      if (completedLessons >= 1) badges.push("🎉 First Lesson Complete");
-      if (completedLessons >= lessonTitles.length) badges.push("🏆 All Lessons Complete");
-      if (passedQuizzes >= 1) badges.push("✅ First Quiz Passed");
-      if (passedQuizzes === lessonTitles.length) badges.push("🥇 All Quizzes Passed");
-      document.getElementById('profile-achievements').innerHTML = badges.length ?
-        `<ul>${badges.map(b => `<li>${b}</li>`).join('')}</ul>` :
-        "<p>No achievements yet. Keep learning!</p>";
-    });
-  });
-}
-
-// Call loadAchievements when user is logged in
-firebase.auth().onAuthStateChanged(function(user) {
-  if (user) {
-    // ...existing code...
-    loadAchievements(user.uid);
-  } else {
-    document.getElementById('profile-achievements').innerHTML = "";
+document.getElementById('add-project-form').onsubmit = function(e) {
+  e.preventDefault();
+  if (!window.currentUser) {
+    alert("Please login to add projects.");
+    return;
   }
-});
+  const name = document.getElementById('project-name').value.trim();
+  const desc = document.getElementById('project-desc').value.trim();
+  const link = document.getElementById('project-link').value.trim();
+  if (!name || !desc) {
+    alert("Project Name and Description are required.");
+    return;
+  }
+  const db = firebase.database();
+  const uid = window.currentUser.uid;
+  const newProjectRef = db.ref('projects/' + uid).push();
+  newProjectRef.set({
+    name: name,
+    description: desc,
+    link: link,
+    date: new Date().toISOString().split('T')[0]
+  }).then(() => {
+    document.getElementById('project-name').value = '';
+    document.getElementById('project-desc').value = '';
+    document.getElementById('project-link').value = '';
+    loadProjects(uid);
+    alert("Project added!");
+  }).catch(err => {
+    alert("Error adding project: " + err.message);
+  });
+};
+    // --- Project Loader ---
+    function loadProjects(uid) {
+      const db = firebase.database();
+      db.ref('projects/' + uid).once('value').then(function(snapshot) {
+        const projects = snapshot.val() || {};
+        let projectHTML = "";
+        if (Object.keys(projects).length === 0) {
+          projectHTML = "<p>No projects yet. Start a new project to see it here!</p>";
+        } else {
+          Object.keys(projects).forEach(function(projKey) {
+            const proj = projects[projKey];
+            projectHTML += `
+              <div class="project-card" style="background:#fff;border-radius:10px;padding:15px;box-shadow:0 2px 8px rgba(0,0,0,0.1);min-width:250px;max-width:350px;">
+                <h3>${proj.name}</h3>
+                <p>${proj.description || ''}</p>
+                ${proj.link ? `<a href="${proj.link}" target="_blank">🔗 View Project</a>` : ""}
+                <div style="font-size:small;color:#666;margin-top:8px;">${proj.date ? "Created: " + proj.date : ""}</div>
+              </div>
+            `;
+          });
+        }
+        document.getElementById('profile-projects').innerHTML = projectHTML;
+      });
+    }
+
+    // --- Achievements Loader ---
+    function loadAchievements(uid) {
+      const db = firebase.database();
+      db.ref('progress/' + uid).once('value').then(function(snapshot) {
+        const progress = snapshot.val() || {};
+        let completedLessons = 0;
+        for (let i = 1; i <= lessonTitles.length; i++) {
+          if (progress['lesson' + i]) completedLessons++;
+        }
+        const quizRef = db.ref('quizProgress/' + uid);
+        quizRef.once('value').then(function(qSnap) {
+          const quizProgress = qSnap.val() || {};
+          let passedQuizzes = 0;
+          for (let i = 1; i <= lessonTitles.length; i++) {
+            if (quizProgress['lesson' + i]) passedQuizzes++;
+          }
+          let badges = [];
+          if (completedLessons >= 1) badges.push("🎉 First Lesson Complete");
+          if (completedLessons >= lessonTitles.length) badges.push("🏆 All Lessons Complete");
+          if (passedQuizzes >= 1) badges.push("✅ First Quiz Passed");
+          if (passedQuizzes === lessonTitles.length) badges.push("🥇 All Quizzes Passed");
+          document.getElementById('profile-achievements').innerHTML = badges.length ?
+            `<ul>${badges.map(b => `<li>${b}</li>`).join('')}</ul>` :
+            "<p>No achievements yet. Keep learning!</p>";
+        });
+      });
+    }
 
     // --- Dark Mode Toggle ---
     const darkBtn = document.getElementById('toggle-dark');

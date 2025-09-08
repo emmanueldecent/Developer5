@@ -152,3 +152,20 @@ body.dark-mode .comments-section { background: #232526; border-color:#444; }
 .comments-list .comment { margin-bottom: 6px; }
 .comment-form textarea { width:90%; border-radius: 4px; }
 .comment-form button { margin-top: 4px; }
+
+body.dark-mode {
+  background: #181a1b;
+  color: #eee;
+}
+.project-card {
+  transition: box-shadow 0.2s;
+}
+.project-card:hover {
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  background: #f0f8ff;
+}
+body.dark-mode .project-card {
+  background: #232b30;
+  color: #eee;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
