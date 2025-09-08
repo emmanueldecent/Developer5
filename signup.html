@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up - DevClass</title>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Sign Up</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="lessons.html">Lessons</a>
+      <a href="login.html">Login</a>
+      <a href="profile.html">Profile</a>
+    </nav>
+    <button id="toggle-dark">🌙 Dark Mode</button>
+  </header>
+  <main>
+    <div class="form-container">
+      <h2>Create your DevClass account</h2>
+      <form id="signup-form">
+        <input type="email" id="signup-email" placeholder="Email" required>
+        <input type="password" id="signup-password" placeholder="Password" required>
+        <button type="submit">Sign Up</button>
+      </form>
+      <div id="signup-error" style="color: red;"></div>
+      <div id="signup-message" style="color: green;"></div>
+      <p>
+        Already have an account?
+        <a href="login.html">Login</a>
+      </p>
+    </div>
+  </main>
+  <footer>
+    <p>Made with ❤️ for beginner developers.</p>
+  </footer>
+  <script>
+    // Firebase config (use your own if different)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDlCGEycANFgBcFyZkZgEDFdJPhtiBmax8",
+      authDomain: "developer5-3e3c1.firebaseapp.com",
+      projectId: "developer5-3e3c1",
+      storageBucket: "developer5-3e3c1.appspot.com",
+      messagingSenderId: "433799625240",
+      appId: "1:433799625240:web:a61e76660931911f2b616d",
+      measurementId: "G-SSVF05M1HZ"
+    };
+    firebase.initializeApp(firebaseConfig);
+
+    document.getElementById('signup-form').onsubmit = function(e) {
+      e.preventDefault();
+      const email = document.getElementById('signup-email').value;
+      const password = document.getElementById('signup-password').value;
+      firebase.auth().createUserWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+          // Send verification email
+          userCredential.user.sendEmailVerification()
+            .then(() => {
+              document.getElementById('signup-message').innerText = "Signup successful! Please check your email for a verification link before logging in.";
+              document.getElementById('signup-error').innerText = "";
+              // Optionally, log out to require email verification before login
+              firebase.auth().signOut();
+            })
+            .catch(error => {
+              document.getElementById('signup-error').innerText = error.message;
+            });
+        })
+        .catch(error => {
+          document.getElementById('signup-error').innerText = error.message;
+        });
+    };
+
+    // Dark mode toggle
+    const darkBtn = document.getElementById('toggle-dark');
+    function setDarkMode(on) {
+      if(on) {
+        document.body.classList.add('dark-mode');
+        darkBtn.innerText = '☀️ Light Mode';
+        localStorage.setItem('devclass-theme', 'dark');
+      } else {
+        document.body.classList.remove('dark-mode');
+        darkBtn.innerText = '🌙 Dark Mode';
+        localStorage.setItem('devclass-theme', 'light');
+      }
+    }
+    darkBtn.onclick = () => setDarkMode(!document.body.classList.contains('dark-mode'));
+    (function(){
+      const saved = localStorage.getItem('devclass-theme');
+      setDarkMode(saved === 'dark');
+    })();
+  </script>
+</body>
+</html>

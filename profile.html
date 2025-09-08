@@ -22,6 +22,7 @@
       <button id="logout-btn" style="margin-left:10px; display:none;">Logout</button>
       <button id="toggle-dark" style="margin-left:10px;">🌙 Dark Mode</button>
     </div>
+    <div id="verify-message" style="color: orange; font-weight: bold; text-align: right; margin-right: 20px;"></div>
   </header>
   <main>
     <section>
@@ -30,22 +31,19 @@
       <ul id="profile-lessons"></ul>
       <div id="profile-quiz-progress"></div>
     </section>
-<section>
-  <h2>Add a Project</h2>
-  <form id="add-project-form" style="margin-bottom:20px;">
-    <input type="text" id="project-name" placeholder="Project Name" required style="margin-right:8px;">
-    <input type="text" id="project-desc" placeholder="Description" required style="margin-right:8px;">
-    <input type="url" id="project-link" placeholder="Project Link (optional)" style="margin-right:8px;">
-    <button type="submit">Add Project</button>
-  </form>
-</section>
-    <!-- PROJECT SECTION STARTS HERE -->
+    <section>
+      <h2>Add a Project</h2>
+      <form id="add-project-form" style="margin-bottom:20px;">
+        <input type="text" id="project-name" placeholder="Project Name" required style="margin-right:8px;">
+        <input type="text" id="project-desc" placeholder="Description" required style="margin-right:8px;">
+        <input type="url" id="project-link" placeholder="Project Link (optional)" style="margin-right:8px;">
+        <button type="submit">Add Project</button>
+      </form>
+    </section>
     <section>
       <h2>My Projects</h2>
       <div id="profile-projects" style="display: flex; flex-wrap: wrap; gap: 20px;"></div>
     </section>
-    <!-- PROJECT SECTION ENDS HERE -->
-
     <section>
       <h2>Your Achievements</h2>
       <div id="profile-achievements"></div>
@@ -81,13 +79,43 @@
     firebase.auth().onAuthStateChanged(function(user) {
       if (user) {
         window.currentUser = user;
-        document.getElementById('user-info').innerText =
-          "Logged in as: " + (user.displayName ? user.displayName : user.email);
-        document.getElementById('logout-btn').style.display = "inline-block";
+        // Show verification status
+        if (!user.emailVerified) {
+          document.getElementById('user-info').innerHTML =
+            "Logged in as: " + (user.email) +
+            " <span style='color:red'>(Email not verified)</span>";
+          document.getElementById('logout-btn').style.display = "inline-block";
+          document.getElementById('verify-message').innerHTML =
+            "Please verify your email. <button id='resend-verification'>Resend Verification Email</button>";
+          document.getElementById('add-project-form').style.display = "none";
+          // Optionally restrict features until email is verified
+          document.getElementById('profile-progress').innerText = "Verify your email to use profile features.";
+          document.getElementById('profile-lessons').innerHTML = "";
+          document.getElementById('profile-quiz-progress').innerHTML = "";
+          document.getElementById('profile-projects').innerHTML = "";
+          document.getElementById('profile-achievements').innerHTML = "";
+
+          document.getElementById('resend-verification').onclick = function() {
+            user.sendEmailVerification().then(() => {
+              document.getElementById('verify-message').innerHTML =
+                "Verification email sent! Please check your inbox.";
+            }).catch(err => {
+              document.getElementById('verify-message').innerHTML =
+                "Error sending verification email: " + err.message;
+            });
+          };
+          return; // Don't load profile data if not verified
+        } else {
+          document.getElementById('user-info').innerText =
+            "Logged in as: " + (user.displayName ? user.displayName : user.email);
+          document.getElementById('logout-btn').style.display = "inline-block";
+          document.getElementById('verify-message').innerHTML = "";
+          document.getElementById('add-project-form').style.display = "block";
+        }
         loadProfile(user.uid);
         loadQuizProgressInProfile(user.uid);
-        loadProjects(user.uid);           // Load user's projects
-        loadAchievements(user.uid);       // Load user's achievements
+        loadProjects(user.uid);
+        loadAchievements(user.uid);
       } else {
         window.currentUser = null;
         document.getElementById('user-info').innerText = "";
@@ -97,7 +125,8 @@
         document.getElementById('profile-quiz-progress').innerHTML = "";
         document.getElementById('profile-projects').innerHTML = "";
         document.getElementById('profile-achievements').innerHTML = "";
-        document.getElementById('add-project-form').style.display = user ? 'block' : 'none';
+        document.getElementById('add-project-form').style.display = 'none';
+        document.getElementById('verify-message').innerHTML = "";
       }
     });
 
@@ -142,38 +171,39 @@
           `<h3>Your Quiz Progress</h3><ul>${quizListHTML}</ul>`;
       });
     }
-document.getElementById('add-project-form').onsubmit = function(e) {
-  e.preventDefault();
-  if (!window.currentUser) {
-    alert("Please login to add projects.");
-    return;
-  }
-  const name = document.getElementById('project-name').value.trim();
-  const desc = document.getElementById('project-desc').value.trim();
-  const link = document.getElementById('project-link').value.trim();
-  if (!name || !desc) {
-    alert("Project Name and Description are required.");
-    return;
-  }
-  const db = firebase.database();
-  const uid = window.currentUser.uid;
-  const newProjectRef = db.ref('projects/' + uid).push();
-  newProjectRef.set({
-    name: name,
-    description: desc,
-    link: link,
-    date: new Date().toISOString().split('T')[0]
-  }).then(() => {
-    document.getElementById('project-name').value = '';
-    document.getElementById('project-desc').value = '';
-    document.getElementById('project-link').value = '';
-    loadProjects(uid);
-    alert("Project added!");
-  }).catch(err => {
-    alert("Error adding project: " + err.message);
-  });
-};
-    // --- Project Loader ---
+
+    document.getElementById('add-project-form').onsubmit = function(e) {
+      e.preventDefault();
+      if (!window.currentUser) {
+        alert("Please login to add projects.");
+        return;
+      }
+      const name = document.getElementById('project-name').value.trim();
+      const desc = document.getElementById('project-desc').value.trim();
+      const link = document.getElementById('project-link').value.trim();
+      if (!name || !desc) {
+        alert("Project Name and Description are required.");
+        return;
+      }
+      const db = firebase.database();
+      const uid = window.currentUser.uid;
+      const newProjectRef = db.ref('projects/' + uid).push();
+      newProjectRef.set({
+        name: name,
+        description: desc,
+        link: link,
+        date: new Date().toISOString().split('T')[0]
+      }).then(() => {
+        document.getElementById('project-name').value = '';
+        document.getElementById('project-desc').value = '';
+        document.getElementById('project-link').value = '';
+        loadProjects(uid);
+        alert("Project added!");
+      }).catch(err => {
+        alert("Error adding project: " + err.message);
+      });
+    };
+
     function loadProjects(uid) {
       const db = firebase.database();
       db.ref('projects/' + uid).once('value').then(function(snapshot) {
@@ -198,7 +228,6 @@ document.getElementById('add-project-form').onsubmit = function(e) {
       });
     }
 
-    // --- Achievements Loader ---
     function loadAchievements(uid) {
       const db = firebase.database();
       db.ref('progress/' + uid).once('value').then(function(snapshot) {
